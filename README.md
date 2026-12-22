@@ -1,2 +1,5 @@
 # SparkyVT-FlightComputer
-Flight computer project, with credit to the original HPR-Rocket-Flight-Computer project.
+
+A flight computer project based on and credited to the original work:
+
+- [SparkyVT/HPR-Rocket-Flight-Computer](https://github.com/SparkyVT/HPR-Rocket-Flight-Computer)
