@@ -1,0 +1,56 @@
+Ref,Qty,Description,Package,Suggested MPN (verify stock),Fitted by,Notes
+J1,1,XT30 battery connector right-angle,TH,Amass XT30PW-M,User,Bottom edge inline with board
+Q1 Q2,2,P-FET -30V -12A,SOIC-8,AO4407A,PCBWay,Back-to-back reverse protection and power switch
+R1,1,100k 1%,0805,,PCBWay,
+R2,1,4.7k 1%,0805,,PCBWay,
+C1,1,470nF 25V X7R,0805,,PCBWay,Soft start
+SW1,1,SPDT slide switch,TH 2.54mm,generic SS12D00 type,User,Gate drive only
+J2,1,2-pin header,TH 2.54mm,,User,Remote power switch
+R3,1,2 mOhm 1% 2W+,2512,Bourns CRA2512-FZ-R002ELF or equivalent,PCBWay,Current shunt
+R4 R5,2,10R 1%,0805,,PCBWay,INA226 input filter
+C4,1,100nF 50V X7R,0805,,PCBWay,INA226 input filter
+U1,1,INA226 current/voltage monitor,VSSOP-10,INA226AIDGSR,PCBWay,
+C5 C8,2,100nF 50V X7R,0805,,PCBWay,INA226 and flash decoupling
+R8 R9,2,4.7k 1%,0805,,PCBWay,I2C pull-ups
+D1,1,TVS 9V unidirectional,SMB,SMBJ9.0A,PCBWay,Load side of the FETs
+C2,1,470uF 16V low-ESR radial,TH 8mm,,User,Servo bulk
+C3,1,220uF 16V low-ESR radial,TH 6.3mm,,User,Buck input
+C7,1,220uF 10V low-ESR radial,TH 6.3mm,,User,Buck output
+U2,1,Buck 5V 3A fixed,TO-263-5,LM2596S-5.0,PCBWay,
+L1,1,33uH Isat>=3.5A shielded,SMD,Bourns SRR1260-330M or equivalent,PCBWay,
+D2,1,Schottky 3A 40V,SMA,SS34,PCBWay,Buck catch diode
+D6,1,Schottky 1A 40V,SMA,SS14,PCBWay,5V to Teensy VIN
+D5,1,LED green,0805,,PCBWay,Power indicator
+R,1,1k 1%,0805,,PCBWay,Power LED resistor
+U3,1,Teensy 4.1 plus 2.54mm sockets,TH,PJRC Teensy 4.1,User,Use PJRC footprint
+U4,1,16MB NOR flash,SOIC-8 208mil,W25Q128JVSIQ,PCBWay,LittleFS_SPIFlash compatible
+R10 R11 R12,3,10k 1%,0805,,PCBWay,Flash CS /WP /HOLD pull-ups
+R13 R14,2,100k and 47k 1%,0805,,PCBWay,Battery divider
+C9,1,100nF 50V X7R,0805,,PCBWay,
+F1 F2,2,Radial PTC hold 5A 16V+,TH,Bourns MF-R500 or equivalent,User,Servo rail and pyro rail
+J5 J6 J7 J8,4,3-pin servo header,TH 2.54mm,,User,GND / V+ / SIG
+R15-R18,4,100R 1%,0805,,PCBWay,Servo signal series
+C12-C15,4,100nF 50V X7R,0805,,PCBWay,Servo rail
+J9,1,2-pin screw terminal 5.08mm,TH,,User,ARM switch (OPEN = safe)
+J10-J13,4,2-pin screw terminal 5.08mm,TH,,User,Pyro channels 1-4
+Qp1-Qp4,4,N-FET 30V 5.7A logic-level,SOT-23,AO3400A,PCBWay,Pyro low-side switches
+Rg1-Rg4,4,100R 1%,0805,,PCBWay,Pyro gate series
+Rpd1-Rpd4,4,100k 1%,0805,,PCBWay,Pyro gate pull-downs
+Rc1-Rc4,4,100k 1%,0805,,PCBWay,Continuity divider top
+Rc5-Rc8,4,47k 1%,0805,,PCBWay,Continuity divider bottom
+R_arm_a R_arm_b,2,100k and 47k 1%,0805,,PCBWay,Armed-sense divider
+D3,1,Schottky small signal,SOT-23,BAT54,PCBWay,Continuity injection
+R_inj,1,1k 1%,0805,,PCBWay,Continuity injection
+J4,1,4-pin header,TH 2.54mm,,User,GPS
+FB1,1,Ferrite bead 600R,1206,BLM31PG601SN1,PCBWay,GPS 5V
+C10 C11,2,10uF 16V X5R,1206,,PCBWay,GPS and radio 5V
+J3,1,Hirose DF13 6-pin right-angle,SMT,DF13A-6P-1.25H(20),PCBWay,Mates DF13-6S-1.25C
+J14,1,2-pin header,TH 2.54mm,,User,Passive 5V magnetic buzzer
+Qb,1,N-FET 30V,SOT-23,AO3400A,PCBWay,Buzzer driver
+Rb1 Rb2,2,100R and 100k 1%,0805,,PCBWay,Buzzer gate
+D4,1,Switching diode,SOD-123,1N4148W,PCBWay,Buzzer flyback
+SW2,1,Tactile switch 6mm,TH,,User,Bench-test button
+J15,1,2-pin header,TH 2.54mm,,User,Remote test button
+J16 J17,2,4-pin header,TH 2.54mm,,User,I2C sensor breakouts
+J18,1,6-pin header,TH 2.54mm,,User,SPI high-G breakout
+MH1-MH4,4,M3 mounting hole,,,,

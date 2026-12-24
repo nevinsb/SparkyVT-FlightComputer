@@ -1,0 +1,152 @@
+SPARKY REV 411  --  NETLIST / DESIGN SPEC FOR SCHEMATIC ENTRY
+DRAFT: not simulated, not ERC/DRC checked. Pin numbers marked (verify) must be checked
+against the datasheet when the symbol is created.
+
+BOARD: 2-layer FR4, 1.6 mm, 2 oz Cu, target about 3.9 in x 2.0 in. All parts on top side.
+       Teensy 4.1 on sockets. Battery connector (XT30) on the bottom short edge, cable
+       runs along the board length. USB end of the Teensy overhangs the opposite edge.
+
+=====================================================================
+1. POWER PATH  (2S LiPo, 6.0-8.4 V)
+=====================================================================
+J1   XT30PW-M       pin1 = VIN_RAW (+), pin2 = GND
+Q1   AO4407A        D(5-8)=VIN_RAW  S(1-3)=VSRC  G(4)=PWR_GATE
+Q2   AO4407A        D(5-8)=VSW      S(1-3)=VSRC  G(4)=PWR_GATE
+                    (back-to-back, common source: blocks reverse battery AND switches off)
+R1   100k           PWR_GATE <-> VSRC
+C1   470n 25V       PWR_GATE <-> VSRC          (soft start, ~2 ms)
+R2   4.7k           PWR_GATE <-> PWR_SW
+SW1  SPDT slide     PWR_SW <-> GND  (closed = ON; carries gate current only)
+J2   2-pin header   PWR_SW <-> GND  (remote power switch, closed = ON, parallel with SW1)
+R3   2 mOhm 2512    VSW <-> VBAT  (Kelvin: sense traces from the inner pad edges)
+D1   SMBJ9.0A       cathode = VBAT, anode = GND   (on the protected side)
+C2   470uF 16V      VBAT <-> GND  (servo bulk, near servo headers)
+Reverse battery: gate sits at GND, source goes negative, Vgs turns positive, both FETs stay off.
+
+=====================================================================
+2. CURRENT / VOLTAGE MONITOR
+=====================================================================
+U1   INA226AIDGSR   (VSSOP-10, I2C addr 0x40)
+  IN+  <- R4(10R) <- VSW        IN-  <- R5(10R) <- VBAT
+  C4   100n across IN+ / IN-    (after the 10R resistors)
+  VBUS = VBAT   VS = 3V3   GND = GND   A0 = GND   A1 = GND   ALERT = no connect
+  SDA = I2C0_SDA (Teensy 18)    SCL = I2C0_SCL (Teensy 19)
+  C5   100n  VS <-> GND
+R8,R9  4.7k   SDA, SCL pull-ups to 3V3 (cut/remove if sensor breakouts already have them)
+Scale: shunt reg 2.5 uV/LSB -> 1.25 mA/LSB;  bus reg 1.25 mV/LSB.  Full scale about 41 A.
+
+Redundant ADC voltage (firmware reads this at ~1400 Hz in pyro events, keep it):
+R13 100k  VBAT -> BATT_SENSE;   R14 47k  BATT_SENSE -> GND;   C9 100n  BATT_SENSE -> GND
+BATT_SENSE -> Teensy 40.   8.4 V reads 2.68 V. Clips above about 10.3 V (not for 3S).
+
+=====================================================================
+3. 5 V RAIL
+=====================================================================
+U2   LM2596S-5.0 (TO-263-5)   VIN=VBAT  OUT -> L1  GND=GND  FB=5V_BUCK  ON/OFF=GND
+L1   33 uH, Isat >= 3.5 A     U2.OUT -> 5V_BUCK
+D2   SS34                     cathode = U2.OUT, anode = GND
+C3   220uF 16V low-ESR        VBAT <-> GND, close to U2.VIN
+C7   220uF 10V low-ESR        5V_BUCK <-> GND
+D6   SS14                     5V_BUCK -> Teensy VIN  (anode = 5V_BUCK)
+                              (blocks USB 5 V from back-feeding the 5 V rail; no Teensy pad cut needed)
+D5 + R(1k)  green LED         5V_BUCK -> GND   (power indicator)
+Keep U2/L1/D2 loop tight and away from the GPS header.
+
+=====================================================================
+4. SERVOS 1-4  (battery voltage, use HV-rated servos only)
+=====================================================================
+F1   radial PTC, hold >= 5 A, >= 16 V     VBAT -> VSERVO
+C12-C15 100n 0805, one at each servo header (VSERVO <-> GND). Bulk is C2 (470uF).
+J5-J8   3-pin 2.54 mm   pin1 = GND, pin2 = VSERVO, pin3 = SIG
+R15-R18 100R            Teensy pin -> SIG
+   J5 SIG <- pin 3     J6 SIG <- pin 4     J7 SIG <- pin 7     J8 SIG <- pin 6
+
+=====================================================================
+5. ENERGETICS  (4 channels, external ARM switch)
+=====================================================================
+J9   2-pin 5.08 mm screw terminal "ARM SWITCH"
+       pin1 = VBAT,  pin2 = VARM.   External switch (rated >= 8 A) or a wire jumper
+       closes it. OPEN = all energetics unpowered, firmware cannot override.
+F2   radial PTC, hold >= 5 A             VARM -> VPYRO
+D3   BAT54 + R_inj 1k                    3V3 -> R_inj -> D3 anode ; D3 cathode -> VPYRO
+       (keeps about 3 V on VPYRO when disarmed so continuity can be tested safely;
+        max 3.3 mA into any igniter; reverse-biased when armed)
+Per channel n = 1..4:
+  Qpn  AO3400A (SOT-23)   D = FIREn_DRAIN   S = GND   G = FIREn_GATE
+  Rgn  100R               Teensy fire pin -> FIREn_GATE
+  Rpd  100k               FIREn_GATE -> GND
+  Jn   2-pin 5.08 mm      pin1 = VPYRO (+),  pin2 = FIREn_DRAIN (-)
+  Rc1  100k               FIREn_DRAIN -> CONTn
+  Rc2  47k                CONTn -> GND
+  Teensy:  ch1 fire 36 / cont 14      ch2 fire 15 / cont 16
+           ch3 fire 17 / cont 20      ch4 fire 21 / cont 22
+Armed sense:  R 100k VPYRO -> ARM_SENSE;  R 47k ARM_SENSE -> GND;  ARM_SENSE -> Teensy 41.
+  Expected readings: disarmed about 0.96 V, armed about 2.4-2.7 V. Use a threshold near 1.8 V.
+Continuity readings: open = 0 V; igniter present = about 0.96 V disarmed, about 2.4-2.7 V armed.
+  (Match thresholds to the firmware once I see the code.)
+Max per channel about 5 A for up to 1.0 s (pyroFiringTime limit). Do not test with live energetics.
+
+=====================================================================
+6. FLASH  (SPI1)
+=====================================================================
+U4   W25Q128JVSIQ (SOIC-8, 16 MB NOR)
+  CS = Teensy 38 (R10 10k to 3V3)     CLK = Teensy 27     DI = Teensy 26     DO = Teensy 39
+  /WP and /HOLD = 3V3 via 10k (R11, R12)     VCC = 3V3     GND = GND     C8 100n
+SD card: Teensy built-in SDIO socket, nothing on this board.
+
+=====================================================================
+7. GPS  (HGLRC M100 Mini, UBLOX M10)
+=====================================================================
+J4   4-pin 2.54 mm header   pin1 = 5V_GPS, pin2 = GND, pin3 = GPS_TX, pin4 = GPS_RX
+FB1  BLM31PG601SN1 (1206)   5V_BUCK -> 5V_GPS
+C10  10uF 1206 16V          5V_GPS <-> GND
+GPS_TX -> Teensy 0 (RX1)    GPS_RX <- Teensy 1 (TX1)
+Wire a short pigtail from the unit's own cable to this header (connector type not verified).
+Owner reports say the M100 Mini defaults to 115200 baud.
+
+=====================================================================
+8. TELEMETRY  (3DR 915 MHz, standard 6-pos DF13 cable)
+=====================================================================
+J3   Hirose DF13A-6P-1.25H(20)   mates DF13-6S-1.25C  (Pixhawk TELEM layout, 1:1 cable)
+  pin1 = 5V_BUCK    pin2 = Teensy 29 (TX7)    pin3 = Teensy 28 (RX7)
+  pin4 = CTS no connect    pin5 = RTS no connect    pin6 = GND
+C11  10uF 1206 16V    5V <-> GND near J3
+
+=====================================================================
+9. BUZZER, TEST BUTTON, SENSOR HEADERS
+=====================================================================
+Beeper:  J14 2-pin header (passive 5 V magnetic buzzer)  pin1 = 5V_BUCK, pin2 = BUZ_DRAIN
+         Qb AO3400A  D = BUZ_DRAIN  S = GND  G = BEEP_GATE
+         R 100R  Teensy 23 -> BEEP_GATE ; R 100k  BEEP_GATE -> GND
+         D4 1N4148W  anode = BUZ_DRAIN, cathode = 5V_BUCK
+Bench test:  SW2 tactile 6 mm  between TEST_GND (Teensy 2) and TEST_READ (Teensy 5)
+             J15 2-pin header in parallel for a remote button
+Sensor breakouts (3V3 only):
+  J16, J17  4-pin 2.54 mm, wired in parallel:  1=3V3  2=GND  3=SDA (18)  4=SCL (19)
+  J18       6-pin 2.54 mm: 1=3V3 2=GND 3=SCK (13) 4=MISO (12) 5=MOSI (11) 6=CS (10)   (high-G)
+
+=====================================================================
+10. TEENSY 4.1 PIN SUMMARY
+=====================================================================
+ 0 RX1 <- GPS         1 TX1 -> GPS         2 TEST_GND          3 SERVO1
+ 4 SERVO2             5 TEST_READ          6 SERVO4            7 SERVO3
+10 highG CS          11 MOSI0             12 MISO0            13 SCK0
+14 PYRO1 CONT        15 PYRO2 FIRE        16 PYRO2 CONT       17 PYRO3 FIRE
+18 SDA0              19 SCL0              20 PYRO3 CONT       21 PYRO4 FIRE
+22 PYRO4 CONT        23 BEEP              26 MOSI1 (flash)    27 SCK1 (flash)
+28 RX7 <- radio      29 TX7 -> radio      36 PYRO1 FIRE       38 FLASH CS
+39 MISO1 (flash)     40 BATT_SENSE        41 ARM_SENSE
+Free: 8, 9, 24, 25, 30-35, 37.   Servos 5-8 not populated.
+Power: 3V3 pin feeds INA226, flash, pull-ups, continuity injection, sensor headers.
+       VIN <- D6 <- 5V_BUCK.
+
+=====================================================================
+11. LAYOUT NOTES
+=====================================================================
+- Battery / servo / pyro paths: 2 oz copper, 4 mm or wider traces or pours, minimal vias.
+- INA226 sense traces run Kelvin from the shunt pads, away from the switching loop.
+- Keep the buck loop (U2, L1, D2, C3, C7) in one corner, far from J4 and J3.
+- Flash within 25 mm of Teensy pins 26/27/38/39.
+- Solid ground pour on the bottom layer.
+- Silkscreen: label every terminal (+/-, ARM, PWR SW), servo pinout, and "OPEN = SAFE" at J9.
+- Test pads: 3V3, 5V, VBAT, VPYRO, GND.

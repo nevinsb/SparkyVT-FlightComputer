@@ -1,0 +1,76 @@
+Group,Module,Module pin,Connects to,Notes
+Power,2S LiPo,+,Switch and fuse,Switch must be rated for the peak current
+Power,2S LiPo,-,GND rail,All grounds common
+Power,Switch and fuse,out,Power monitor VIN+ (INA260) or PM02D input,Reverse-polarity protection goes here
+Power,INA260,VIN-,VBAT bus,Battery current flows through the module's terminals
+Power,INA260,VCC,Teensy 3V3,
+Power,INA260,GND,GND,
+Power,INA260,SDA,Teensy pin 18,I2C0
+Power,INA260,SCL,Teensy pin 19,I2C0
+Power,MP1584 buck,IN+,VBAT bus,Set output to 5.00 V with a meter before connecting anything
+Power,MP1584 buck,IN-,GND,
+Power,MP1584 buck,OUT+,5V rail,
+Power,MP1584 buck,OUT-,GND,
+Power,SS14 diode,anode,5V rail,
+Power,SS14 diode,cathode,Teensy VIN,Blocks USB power from back-feeding the 5V rail
+Sense,Battery divider,top 100k,VBAT bus,
+Sense,Battery divider,middle,Teensy pin 40,
+Sense,Battery divider,bottom 45.3k,GND,Matches the firmware's 3.2:1 scale (47k reads about 2% low)
+Sense,Arm sense (optional),100k from VPYRO,Teensy pin 41,
+Sense,Arm sense (optional),47k to GND,GND,
+Sensors,LSM6DSOX + LIS3MDL,VIN,Teensy 3V3,Check the names on your board's silkscreen; leave other pins unconnected
+Sensors,LSM6DSOX + LIS3MDL,GND,GND,
+Sensors,LSM6DSOX + LIS3MDL,SDA,Teensy pin 18,
+Sensors,LSM6DSOX + LIS3MDL,SCL,Teensy pin 19,
+Sensors,MS5611 (GY-63),VCC,Teensy 3V3,
+Sensors,MS5611 (GY-63),GND,GND,
+Sensors,MS5611 (GY-63),SDA,Teensy pin 18,
+Sensors,MS5611 (GY-63),SCL,Teensy pin 19,
+Sensors,MS5611 (GY-63),CSB / SDO / PS,check with a meter,I2C mode needs PS high; address 0x77 needs CSB low; do not add wires if already tied
+Sensors,H3LIS331DL,3.3V,Teensy 3V3,
+Sensors,H3LIS331DL,GND,GND,
+Sensors,H3LIS331DL,SCL pin,Teensy pin 13,SPI clock (SCK). Open the CS solder jumper for SPI mode
+Sensors,H3LIS331DL,SDA pin,Teensy pin 11,SPI MOSI
+Sensors,H3LIS331DL,SA0 pin,Teensy pin 12,SPI MISO
+Sensors,H3LIS331DL,CS,Teensy pin 10,
+Sensors,H3LIS331DL,INT1 / INT2,not connected,
+Storage,Flash module,VCC,Teensy 3V3,
+Storage,Flash module,GND,GND,
+Storage,Flash module,CS,Teensy pin 38,SPI1
+Storage,Flash module,CLK,Teensy pin 27,SPI1
+Storage,Flash module,DI,Teensy pin 26,MOSI on SPI1
+Storage,Flash module,DO,Teensy pin 39,MISO on SPI1
+Storage,SD card,-,Teensy built-in slot,Required for flash logging
+GPS,HGLRC M100 Mini,5V,5V rail,
+GPS,HGLRC M100 Mini,GND,GND,
+GPS,HGLRC M100 Mini,TX,Teensy pin 0,Serial1 RX. Module may boot at 115200: set to 9600 or 38400 first
+GPS,HGLRC M100 Mini,RX,Teensy pin 1,Serial1 TX
+Radio,DX-LR30 (SX1262),VCC,Teensy 3V3,Check pin names on the module itself; low power only at first
+Radio,DX-LR30 (SX1262),GND,GND,
+Radio,DX-LR30 (SX1262),NSS,Teensy pin 9,
+Radio,DX-LR30 (SX1262),SCK,Teensy pin 13,Shared with the H3LIS331DL
+Radio,DX-LR30 (SX1262),MOSI,Teensy pin 11,
+Radio,DX-LR30 (SX1262),MISO,Teensy pin 12,
+Radio,DX-LR30 (SX1262),NRST,Teensy pin 34,
+Radio,DX-LR30 (SX1262),BUSY,Teensy pin 29,
+Radio,DX-LR30 (SX1262),DIO1,Teensy pin 28,Interrupt line (radioIRQ)
+Radio,DX-LR30 (SX1262),RXEN,Teensy pin 30,
+Radio,DX-LR30 (SX1262),TXEN,Teensy pin 31,
+Radio,DX-LR30 (SX1262),DIO2,not connected,
+Radio,DX-LR30 (SX1262),antenna,SMA antenna,Connect before power
+UI,Buzzer,+,5V rail,Passive 5 V buzzer
+UI,Buzzer,-,N-FET drain,Gate from Teensy pin 23 through 100 ohm; 100k gate to GND
+UI,Test button,leg A,Teensy pin 2,
+UI,Test button,leg B,Teensy pin 5,
+Servo,Servo 1 signal,SIG,Teensy pin 3,100 ohm in series
+Servo,Servo 2 signal,SIG,Teensy pin 4,100 ohm in series
+Servo,Servo 3 signal,SIG,Teensy pin 37,Moved from pin 7 in the EEPROM file
+Servo,Servo 4 signal,SIG,Teensy pin 6,100 ohm in series
+Servo,Servo header,V+,VBAT bus,HV-rated servos only (8.4 V max)
+Servo,Servo header,GND,GND,
+Pyro 1 test,Lamp,one side,VPYRO (after the ARM jumper),Lamp only. Never connect igniters on the breadboard
+Pyro 1 test,Lamp,other side,IRLZ44N drain (pin 2),Metal tab is the drain and is live
+Pyro 1 test,IRLZ44N,source (pin 3),GND,
+Pyro 1 test,IRLZ44N,gate (pin 1),Teensy pin 36 through 100 ohm,100k from gate to GND
+Pyro 1 test,Continuity divider,100k from drain,Teensy pin 14,47k from pin 14 to GND
+Pyro 2-4 test,Fire pins,-,Teensy 15 / 17 / 21,Continuity pins 16 / 20 / 22

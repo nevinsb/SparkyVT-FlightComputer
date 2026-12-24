@@ -1,0 +1,22 @@
+--- a/HPR_Rocket_Flight_PC_V4_7_3.ino	2026-12-23 21:17:27.951578395 +0000
++++ b/HPR_Rocket_Flight_PC_V4_7_3.ino	2026-12-23 21:17:27.997420029 +0000
+@@ -213,6 +213,8 @@
+   
+   //Start SD card
+   beginSD();
++  flashLogBegin();
++  flashLogPreflight();
+ 
+   //if an EEPROM settings file exists on the SD card, read it and store it into EEPROM
+   parseEEPROMsettingsSD();
+@@ -1299,6 +1301,10 @@
+     
+   }//end of liftoff flag
+ 
++  //Black-box flash log
++  flashLogRecord();
++  flashLogService();
++
+   //Radio packet handling
+   noInterrupts();
+   //use the interrupt to build the packets at regular intervals

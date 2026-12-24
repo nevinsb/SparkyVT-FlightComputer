@@ -1,0 +1,63 @@
+SPARKY REV 411B  --  SILKSCREEN / MARKING PLAN
+Draft. Every connector, polarity and safety-critical item gets a label on the board itself.
+
+GENERAL RULES
+- White silkscreen on a green or blue solder mask (avoid black; it hides marks when hand soldering).
+- Text height 1.5 mm for terminals and warnings, 1.0 mm minimum for everything else; stroke 0.15 mm.
+- Labels sit beside the part, never under it and never on a pad. Keep 0.5 mm clear of pads.
+- Print on both sides. Front: connectors and the Teensy. Back: sensor modules.
+- Every polarized or oriented part gets a pin 1 mark, a + / - symbol, or an outline with a notch.
+- Add part designators (C2, F1, Q1...) in small text so the BOM maps to the board.
+
+POWER
+BATT + / BATT -        Large + and - symbols next to the two battery pads.
+                       "2S LIPO ONLY  8.4 V MAX"
+                       "CHECK POLARITY - NO REVERSE PROTECTION"
+Strain relief holes    Label "TIE WIRES HERE" at the zip-tie holes.
+C2 (bulk cap)          + mark on the pad and a polarity stripe on the outline.
+D6 (SS14)              Stripe marks the cathode (toward Teensy VIN).
+F1, F2                 Label "SERVO FUSE" and "PYRO FUSE 9 A".
+PM connector           "POWER MODULE"; pin 1 marked; names in order: 5V 5V SCL SDA GND GND.
+                       "5.2 V IN  -  CHECK PINOUT BEFORE PLUGGING IN"
+
+ARM AND PYRO
+ARM terminal           "ARM SWITCH"  and  "OPEN = SAFE"  and  "CLOSED = LIVE".
+                       Label the two positions "BAT" and "PYRO".
+                       "SWITCH >= 15 A"
+PYRO 1 - PYRO 4        One label per terminal: "PYRO 1" ... "PYRO 4", matching the firmware channel numbers.
+                       Mark the two positions "+" (live side) and "-" (FET side).
+                       Group warning: "TREAT AS LIVE  -  ARM OPEN WHILE WIRING"
+Q1 - Q4 (TO-220)       Outline with the metal tab side shown and pin names G D S under each.
+                       "IRLZ44N" and the channel number beside each.
+
+SERVOS
+S1 - S4                Pin names in order on every header: GND  V+  SIG.
+                       "V+ = BATTERY VOLTAGE  -  HV SERVOS ONLY  8.4 V MAX" once per group.
+                       Small Teensy pin numbers (3, 4, 7, 6) beside each signal pin.
+
+COMMUNICATIONS
+GPS header             "GPS"; names 5V GND TX RX; note "GPS TX -> BOARD RX".
+3DR DF13               "TELEM 915"; pin 1 marked; names 5V TX RX CTS RTS GND.
+                       "ANTENNA ON BEFORE POWER"
+Teensy                 Outline with the USB end marked "USB ->".
+                       Board name beside it: "TEENSY 4.1".
+                       "SD CARD REQUIRED" near the SD slot end.
+
+BEEPER AND TEST
+BEEP header            "BEEP"; "+" and "-" marked for a passive 5 V buzzer.
+TEST button            "TEST".   Remote header: "TEST BTN".
+
+SENSOR BAY (BACK SIDE)
+For each module draw the outline and print the pin name next to every hole:
+  H3LIS331DL           SCL SDA 3.3V GND   |   CS SA0 INT2 INT1   (two columns, 0.685 in apart)
+  MS5611               VCC GND SCL SDA CSB SDO PS
+  Flash                VCC CS DO GND CLK DI
+  IMU + mag            Names to be added when the pin list is confirmed.
+Mark pin 1 on each. Add "THIS SIDE DOWN: CHIP FACES OUT" in the bay.
+Print a board axis marker (X, Y, up) so the firmware orientation lines match what is on the board.
+Label "SPI MODE: OPEN CS JUMPER" next to the H3LIS. Label "KEEP VENT CLEAR" by the MS5611.
+
+BOARD IDENTITY AND TEST POINTS
+Board ID               "SPARKY 411B", a revision date, and the HWid used in the firmware.
+Test points            3V3, 5V, VBAT, VPYRO, GND, each labeled.
+Mounting holes         "M3".
